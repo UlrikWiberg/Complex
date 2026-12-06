@@ -57,7 +57,8 @@ def simulate(params, policy, seed, record=False, snapshot_t=None):
     state = np.zeros(p.N, dtype=int)
     state[rng.choice(p.N, p.I0, replace=False)] = A
 
-    budget_left, cost, peak = p.B, 0, 0
+    budget_left, cost = p.B, 0
+    peak = int(np.count_nonzero((state == A) | (state == SY) | (state == C)))
     counts, quarantined, cost_curve, snap = [], [], [], None
 
     for t in range(p.T):
@@ -72,10 +73,11 @@ def simulate(params, policy, seed, record=False, snapshot_t=None):
         if policy[0] == "adaptive" and budget_left > 0:
             _, T_local, r_speed = policy
             seen = sym if p.obs_symptomatic_only else infectious
+            # The distance matrix includes each agent's zero-distance self-pair; exclude it when infectious.
             n_obs = ((d2 < p.R_obs ** 2) & seen[None, :]).sum(axis=1) - seen.astype(int)
             cand = np.where(mobile & (n_obs > T_local))[0]
             if len(cand) > budget_left:                          # hard budget cap:
-                order = np.argsort(-n_obs[cand], kind="stable")  # highest local risk first
+                order = np.argsort(-n_obs[cand], kind="stable")  # highest risk first; ties keep agent-index order
                 cand = cand[order[:budget_left]]
             restricted[cand] = True
             speed[cand] = r_speed * p.v0
@@ -96,14 +98,18 @@ def simulate(params, policy, seed, record=False, snapshot_t=None):
         pos = np.where(pos < 0, -pos, pos)
         pos = np.where(pos > p.L, 2 * p.L - pos, pos)
 
-        # ---------- transmission (distances before the move; fine for small steps)
+        # ---------- transmission: use start-of-step contacts; movement affects contacts next step
         near = d2 < p.Rc ** 2
         kA = (near & asym[None, :]).sum(axis=1)
         kS = (near & sym[None, :]).sum(axis=1)
+        # Model assumption: each nearby infectious agent is an independent transmission attempt.
+        # p_catch is therefore the chance of at least one successful attempt.
         p_catch = 1 - (1 - p.p_inf) ** kS * (1 - p.p_inf * p.rel_A) ** kA
         new_inf = (state == S) & (rng.random(p.N) < p_catch)
 
         # ---------- disease progression
+        # Model assumption: disjoint intervals of one uniform draw encode mutually exclusive per-step transitions;
+        # the unused probability remains in the current state.
         u = rng.random(p.N)
         new = state.copy()
         m = state == A
@@ -175,7 +181,7 @@ def tournament(pop, fit, rng, k=3):
 
 
 def crossover(a, b, rng, alpha=0.3):
-    """BLX-alpha blend crossover (T_local rounded afterwards)."""
+    """BLX-alpha blend crossover (Eshelman & Schaffer, 1993); T_local is rounded afterwards."""
     child = []
     for x, y in zip(a, b):
         lo, hi = min(x, y), max(x, y)

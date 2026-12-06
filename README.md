@@ -76,7 +76,7 @@ Every simulation takes an explicit random seed. The EA runs use seeds 0, 1 and 2
 
 ## Settings used in the report
 
-Population 200, world size 60, 300 steps, budget B = 18000 restricted agent-steps. All model parameters are defined in the `Params` class in `epidemic_ea.py`.
+200 agents, world size 60, 300 steps, budget B = 18000 restricted agent-steps. All model parameters are defined in the `Params` class in `epidemic_ea.py`.
 
 ## Credits and contribution
 
@@ -86,5 +86,11 @@ Population 200, world size 60, 300 steps, budget B = 18000 restricted agent-step
 Sayama, H. (2015). Introduction to the modeling and analysis of complex systems. Open SUNY Textbooks. https://anvari.net/5_SA/Complex%20Systems/Modeling%20Complex%20Systems.pdf
 
 Sayama, H. (2013). PyCX: A Python-based simulation code repository for complex systems education. Complex Adaptive Systems Modeling, 1, Article 2. https://doi.org/10.1186/2194-3206-1-2
+
+Eshelman, L. J., & Schaffer, J. D. (1993). Real-coded genetic algorithms and interval schemata. In *Foundations of Genetic Algorithms 2*. https://doi.org/10.1016/B978-0-08-094832-4.50018-0
+
+Efron, B. (1979). Bootstrap methods: Another look at the jackknife. *The Annals of Statistics*, 7(1), 1-26. https://doi.org/10.1214/aos/1176344552
+
+SciPy Community. `scipy.stats.bootstrap` documentation, including the `paired` resampling option. https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html
 
 

@@ -41,10 +41,18 @@ def run_all(conds, jobs):
 
 
 def boot_diff(a, b, n=5000, seed=0):
-    """Bootstrap 95% CI of mean(a) - mean(b) (independent samples)."""
+    """Paired percentile-bootstrap CI for mean(a - b), aligned by simulation seed.
+
+    See Efron (1979) and the SciPy bootstrap documentation on paired resampling.
+    """
+    a, b = np.asarray(a), np.asarray(b)
+    if a.shape != b.shape:
+        raise ValueError("paired bootstrap requires samples with matching shapes")
     rng = np.random.default_rng(seed)
-    d = [rng.choice(a, len(a)).mean() - rng.choice(b, len(b)).mean() for _ in range(n)]
-    return np.percentile(d, [2.5, 97.5])
+    differences = a - b
+    indices = rng.integers(0, len(differences), size=(n, len(differences)))
+    bootstrap_means = differences[indices].mean(axis=1)
+    return np.percentile(bootstrap_means, [2.5, 97.5])
 
 
 def fmt(r):
